@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  talentai:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - JWT_SECRET=talentai-pro-change-this-in-production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

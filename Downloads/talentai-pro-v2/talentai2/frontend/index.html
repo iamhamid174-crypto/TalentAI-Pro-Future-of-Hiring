@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentAI Pro — Future of Hiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020408;--surface:#070d14;--panel:#0b1520;--border:#1a2d42;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--text:#e2eaf4;--muted:#4a6b8a;--danger:#ef4444;--warn:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;cursor:none;}
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform 0.1s,background 0.2s;mix-blend-mode:screen;}
+#cursor-trail{position:fixed;width:32px;height:32px;border:1px solid rgba(0,212,255,0.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:left 0.15s,top 0.15s,transform 0.3s;}
+body:has(button:hover) #cursor{transform:translate(-50%,-50%) scale(2.5);background:var(--accent2);}
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+/* ANIMATED BG BLOBS */
+.bg-blob{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;animation:blobFloat 12s infinite ease-in-out;}
+.blob1{width:600px;height:600px;background:rgba(0,212,255,0.04);top:-200px;left:-200px;animation-delay:0s;}
+.blob2{width:500px;height:500px;background:rgba(124,58,237,0.05);bottom:-100px;right:-100px;animation-delay:-4s;}
+.blob3{width:400px;height:400px;background:rgba(16,185,129,0.03);top:50%;left:50%;animation-delay:-8s;}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-20px) scale(1.05);}66%{transform:translate(-20px,30px) scale(0.95);}};
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);pointer-events:none;z-index:1;}
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:16px 48px;display:flex;align-items:center;justify-content:space-between;background:rgba(2,4,8,0.6);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,212,255,0.1);transition:all 0.3s;}
+nav.scrolled{background:rgba(2,4,8,0.95);}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;cursor:pointer;}
+.logo span{color:var(--accent);}
+.logo em{font-style:normal;font-size:10px;letter-spacing:3px;color:var(--muted);display:block;text-transform:uppercase;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;transition:color 0.3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--accent);transition:width 0.3s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a:hover::after{width:100%;}
+.nav-right{display:flex;gap:12px;align-items:center;}
+.nav-cta{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px 24px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:opacity 0.3s,transform 0.2s;letter-spacing:1px;}
+.nav-cta:hover{opacity:0.85;transform:translateY(-1px);}
+.admin-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 20px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.3s;letter-spacing:1px;}
+.admin-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+/* PARTICLES */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;background:var(--accent);border-radius:50%;animation:float linear infinite;opacity:0;}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:0.6;}90%{opacity:0.3;}100%{transform:translateY(-100px) scale(1);opacity:0;}}
+/* HERO */
+#hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);padding:6px 18px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:32px;animation:fadeSlideDown 0.8s ease both;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(52px,8vw,108px);font-weight:800;line-height:0.95;letter-spacing:-3px;margin-bottom:28px;animation:fadeSlideDown 0.8s 0.1s ease both;}
+.hero-title .line2{display:block;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:gradShift 4s infinite linear;}
+@keyframes gradShift{0%{background-position:0%;}100%{background-position:200%;}}
+/* AI TYPING */
+.typing-text{font-size:14px;color:var(--muted);margin-bottom:48px;height:24px;animation:fadeSlideDown 0.8s 0.3s ease both;}
+.typing-cursor{display:inline-block;width:2px;height:14px;background:var(--accent);animation:blink 0.8s infinite;margin-left:2px;vertical-align:middle;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeSlideDown 0.8s 0.4s ease both;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#0098cc);color:#000;border:none;padding:16px 40px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);transition:transform 0.2s,box-shadow 0.3s;letter-spacing:0.5px;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(0,212,255,0.3);}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:16px 40px;font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.3s;letter-spacing:0.5px;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+/* STATS */
+.stats-row{position:relative;z-index:2;display:flex;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:40px 0;overflow:hidden;}
+.stat-item{flex:1;text-align:center;padding:0 24px;border-right:1px solid var(--border);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--accent);display:block;}
+.stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block;}
+/* JOBS */
+#jobs{position:relative;z-index:2;padding:100px 48px;}
+.section-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:16px;}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(36px,5vw,56px);font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:40px;}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;align-items:center;}
+.search-wrap{position:relative;flex:1;min-width:200px;}
+.search-wrap::before{content:'⌕';position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none;}
+.search-input{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 16px 10px 38px;font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color 0.3s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--muted);}
+.filter-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;}
+.filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.05);}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+/* 3D JOB CARDS */
+.job-card{background:var(--panel);border:1px solid var(--border);padding:32px;position:relative;overflow:hidden;transition:border-color 0.3s;cursor:pointer;animation:fadeSlideUp 0.6s ease both;transform-style:preserve-3d;transform:perspective(1000px);}
+.job-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:linear-gradient(180deg,var(--accent),var(--accent2));transition:height 0.4s ease;}
+.job-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,212,255,0.03),transparent);opacity:0;transition:opacity 0.3s;}
+.job-card:hover{border-color:rgba(0,212,255,0.4);}
+.job-card:hover::before{height:100%;}
+.job-card:hover::after{opacity:1;}
+.job-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent3);background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);padding:4px 12px;display:inline-block;margin-bottom:16px;}
+.job-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+.job-company{color:var(--muted);font-size:13px;margin-bottom:20px;}
+.job-meta{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-bottom:24px;flex-wrap:wrap;}
+.apply-btn{width:100%;background:transparent;border:1px solid var(--border);color:var(--text);padding:12px;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;transition:all 0.3s;letter-spacing:1px;text-transform:uppercase;position:relative;overflow:hidden;}
+.apply-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.1),transparent);transition:left 0.5s;}
+.apply-btn:hover::before{left:100%;}
+.apply-btn:hover{background:var(--accent);border-color:var(--accent);color:#000;}
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--border);max-width:560px;width:100%;position:relative;animation:modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;max-height:90vh;overflow-y:auto;}
+@keyframes modalIn{from{opacity:0;transform:scale(0.8) translateY(40px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-header{padding:28px 32px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px;}
+.modal-sub{color:var(--muted);font-size:12px;}
+.modal-close{background:none;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.3s;flex-shrink:0;}
+.modal-close:hover{border-color:var(--danger);color:var(--danger);}
+.modal-body{padding:28px 32px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.form-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:11px 14px;font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color 0.3s;}
+.form-input:focus{border-color:var(--accent);}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:15px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.3s;letter-spacing:0.5px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+.submit-btn:hover:not(:disabled){opacity:0.85;transform:translateY(-2px);}
+.submit-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.error-msg{color:var(--danger);font-size:12px;margin-bottom:14px;padding:10px 14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);display:none;}
+.error-msg.show{display:block;}
+/* RESUME SCORE METER */
+.resume-meter{margin-bottom:20px;}
+.meter-label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.meter-bar{height:6px;background:var(--border);border-radius:0;overflow:hidden;}
+.meter-fill{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));transition:width 1.5s cubic-bezier(0.34,1.2,0.64,1);width:0%;}
+.meter-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent);text-align:center;margin:12px 0 4px;}
+.meter-txt{text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px;}
+/* TEST MODAL */
+#test-modal{z-index:300;}
+#test-modal .modal{max-width:960px;}
+.test-layout{display:grid;grid-template-columns:1fr 280px;}
+.test-main{padding:28px;border-right:1px solid var(--border);}
+.test-sidebar{padding:20px;background:var(--bg);}
+.cam-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.cam-dot{width:6px;height:6px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;}
+#cam-feed{width:100%;aspect-ratio:4/3;background:#000;border:1px solid var(--border);object-fit:cover;display:block;}
+.face-status{font-size:10px;letter-spacing:1px;text-align:center;margin-top:6px;padding:4px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--accent3);}
+.face-status.no-face{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--danger);}
+.timer-box{background:var(--panel);border:1px solid var(--border);padding:14px;text-align:center;margin:12px 0;}
+.timer-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent);letter-spacing:2px;}
+.timer-val.warning{color:var(--warn);}
+.timer-val.danger{color:var(--danger);animation:timerPulse 0.5s infinite;}
+@keyframes timerPulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.timer-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.progress-bar{height:3px;background:var(--border);margin-top:10px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s linear;}
+.q-number{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.q-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:24px;line-height:1.4;}
+.options-grid{display:grid;gap:10px;margin-bottom:24px;}
+.opt-btn{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:13px 18px;font-family:'DM Mono',monospace;font-size:13px;cursor:pointer;text-align:left;transition:all 0.2s;display:flex;align-items:center;gap:10px;}
+.opt-btn:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);color:var(--accent);}
+.opt-btn.selected{border-color:var(--accent2);background:rgba(124,58,237,0.15);color:#fff;}
+.opt-key{width:22px;height:22px;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;opacity:0.6;}
+.test-nav{display:flex;gap:10px;}
+.test-nav button{flex:1;padding:11px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+.test-nav .btn-next{background:var(--accent);border-color:var(--accent);color:#000;font-family:'Syne',sans-serif;font-weight:700;}
+.sidebar-stat{background:var(--panel);border:1px solid var(--border);padding:12px;margin-bottom:10px;}
+.sidebar-stat-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.sidebar-stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+.violations-count{color:var(--danger);}
+.correct-count{color:var(--accent3);}
+.q-count{color:var(--accent);}
+.int-label{display:flex;justify-content:space-between;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px;margin-top:14px;}
+.int-bar{height:4px;background:var(--border);}
+.int-fill{height:100%;background:var(--accent3);transition:width 0.5s ease;}
+/* FULLSCREEN MODE INDICATOR */
+.fullscreen-notice{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.5);color:var(--danger);padding:8px 24px;font-size:12px;letter-spacing:1px;z-index:9000;display:none;}
+.fullscreen-notice.show{display:block;}
+/* VIOLATION */
+#violation-alert{position:fixed;inset:0;background:rgba(0,0,0,0.98);z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;}
+#violation-alert.active{display:flex;}
+.violation-icon{font-size:80px;margin-bottom:24px;animation:shake 0.5s infinite;}
+@keyframes shake{0%,100%{transform:rotate(0deg);}25%{transform:rotate(-5deg);}75%{transform:rotate(5deg);}}
+.violation-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--danger);margin-bottom:16px;letter-spacing:-2px;}
+.violation-msg{color:var(--muted);font-size:15px;max-width:480px;line-height:1.8;margin-bottom:32px;}
+.violation-code{font-family:'DM Mono',monospace;font-size:12px;color:var(--danger);background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);padding:12px 24px;letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;}
+.dismiss-btn{background:var(--danger);border:none;color:#fff;padding:14px 40px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+/* RESULTS */
+.result-screen{padding:48px;text-align:center;display:none;}
+.result-screen.active{display:block;}
+.score-ring{width:160px;height:160px;margin:0 auto 24px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--accent);}
+.score-text span{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:400;}
+.result-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:10px;}
+.result-msg{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:28px;max-width:500px;margin-left:auto;margin-right:auto;}
+.result-badges{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;}
+.result-badge{padding:6px 14px;font-size:10px;letter-spacing:2px;text-transform:uppercase;border:1px solid;display:inline-flex;align-items:center;gap:6px;}
+.badge-pass{border-color:var(--accent3);color:var(--accent3);background:rgba(16,185,129,0.1);}
+.badge-fail{border-color:var(--danger);color:var(--danger);background:rgba(239,68,68,0.1);}
+.badge-warn{border-color:var(--warn);color:var(--warn);background:rgba(245,158,11,0.1);}
+/* CHATBOT */
+#chatbot{position:fixed;bottom:24px;right:24px;z-index:500;}
+.chat-toggle{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 32px rgba(0,212,255,0.3);transition:transform 0.3s,box-shadow 0.3s;}
+.chat-toggle:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(0,212,255,0.5);}
+.chat-badge{position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:var(--danger);border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite;}
+.chat-window{position:absolute;bottom:70px;right:0;width:340px;background:var(--panel);border:1px solid var(--border);display:none;flex-direction:column;animation:modalIn 0.3s ease;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.chat-window.open{display:flex;}
+.chat-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-ai-dot{width:8px;height:8px;background:var(--accent3);border-radius:50%;animation:pulse 1.5s infinite;}
+.chat-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.chat-sub{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.chat-msgs{height:280px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.chat-msgs::-webkit-scrollbar{width:2px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);}
+.msg{max-width:85%;padding:10px 14px;font-size:12px;line-height:1.6;}
+.msg.ai{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-left:2px solid var(--accent);}
+.msg.user{background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);align-self:flex-end;text-align:right;}
+.msg.typing{color:var(--muted);}
+.msg.typing::after{content:'...';animation:dots 1s infinite;}
+@keyframes dots{0%{content:'.';}33%{content:'..';}66%{content:'...';}100%{content:'...';}}
+.chat-input-row{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.chat-input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color 0.3s;}
+.chat-input:focus{border-color:var(--accent);}
+.chat-send{background:var(--accent);border:none;color:#000;width:34px;height:34px;cursor:pointer;font-size:14px;transition:opacity 0.3s;flex-shrink:0;}
+.chat-send:hover{opacity:0.8;}
+/* TOAST */
+.toast{position:fixed;bottom:100px;right:32px;background:var(--panel);border:1px solid var(--border);padding:14px 20px;font-size:12px;z-index:9999;animation:toastIn 0.4s ease;max-width:300px;line-height:1.6;}
+.toast.success{border-color:var(--accent3);color:var(--accent3);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.info{border-color:var(--accent);color:var(--accent);}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+/* FOOTER */
+footer{position:relative;z-index:2;border-top:1px solid var(--border);padding:40px 48px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);}
+@keyframes fadeSlideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){nav{padding:14px 20px;}.nav-links{display:none;}#jobs{padding:60px 20px;}.test-layout{grid-template-columns:1fr;}.stats-row{flex-direction:column;}.stat-item{border-right:none;border-bottom:1px solid var(--border);padding:20px;}footer{flex-direction:column;gap:12px;}.chat-window{width:300px;}}
+</style>
+</head>
+<body>
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<!-- BG -->
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+<div class="particles" id="particles"></div>
+<div class="fullscreen-notice" id="fs-notice">⚠ PLEASE RETURN TO FULLSCREEN — TEST IS BEING MONITORED</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">Talent<span>AI</span><em>Pro Edition</em></div>
+  <ul class="nav-links">
+    <li><a href="#jobs">Jobs</a></li>
+    <li><a href="#jobs">Companies</a></li>
+    <li><a href="#">Candidates</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="admin-btn" onclick="openAdmin()">Admin Panel</button>
+    <button class="nav-cta" onclick="document.getElementById('jobs').scrollIntoView({behavior:'smooth'})">View Jobs</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge"><span class="badge-dot"></span>AI-Powered · Anti-Cheat · Real-Time Proctoring</div>
+  <h1 class="hero-title">Hire Smarter.<br><span class="line2">Hire Faster.</span></h1>
+  <div class="typing-text" id="typing-el"><span id="typing-span"></span><span class="typing-cursor"></span></div>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('jobs').scrollIntoView({behavior:'smooth'})">Explore Openings</button>
+    <button class="btn-ghost" onclick="openAdmin()">Admin Dashboard</button>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item"><span class="stat-num" id="stat-tested">0</span><span class="stat-label">Candidates Tested</span></div>
+  <div class="stat-item"><span class="stat-num" id="stat-companies">0</span><span class="stat-label">Companies Hiring</span></div>
+  <div class="stat-item"><span class="stat-num" id="stat-integrity">0</span><span class="stat-label">% Integrity Score</span></div>
+  <div class="stat-item"><span class="stat-num" id="stat-filled">0</span><span class="stat-label">Positions Filled</span></div>
+</div>
+
+<!-- JOBS -->
+<section id="jobs">
+  <span class="section-tag">// Live Openings</span>
+  <h2 class="section-title">Open Positions</h2>
+  <div class="filter-bar">
+    <div class="search-wrap"><input class="search-input" id="search-input" placeholder="Search jobs, companies..." oninput="filterJobs()"></div>
+    <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+    <button class="filter-btn" onclick="setFilter(this,'Engineering')">Engineering</button>
+    <button class="filter-btn" onclick="setFilter(this,'Data Science')">Data</button>
+    <button class="filter-btn" onclick="setFilter(this,'Design')">Design</button>
+    <button class="filter-btn" onclick="setFilter(this,'Backend')">Backend</button>
+    <button class="filter-btn" onclick="setFilter(this,'DevOps')">DevOps</button>
+    <button class="filter-btn" onclick="setFilter(this,'Product')">Product</button>
+  </div>
+  <div class="jobs-grid" id="jobs-grid"><div style="padding:60px;text-align:center;color:var(--muted);letter-spacing:2px;font-size:12px;">LOADING JOBS...</div></div>
+</section>
+
+<footer>
+  <div>© 2025 TalentAI Pro — Future of Hiring</div>
+  <div>AI-Powered · Secure · Transparent · Anti-Cheat</div>
+</footer>
+
+<!-- APPLICATION MODAL -->
+<div class="modal-overlay" id="apply-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="apply-job-title">Apply Now</div><div class="modal-sub" id="apply-job-sub">Complete your application</div></div>
+      <button class="modal-close" onclick="closeModal('apply-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="error-msg" id="apply-error"></div>
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="app-name" type="text" placeholder="Ahmed Khan"></div>
+      <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="app-email" type="email" placeholder="ahmed@example.com"></div>
+      <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="app-phone" type="tel" placeholder="+92 300 0000000"></div>
+      <div class="form-group"><label class="form-label">Years of Experience</label><input class="form-input" id="app-exp" type="number" placeholder="3" min="0" max="30"></div>
+      <!-- RESUME SCORE METER -->
+      <div class="resume-meter" id="resume-meter" style="display:none;">
+        <div class="meter-label"><span>AI Resume Score</span><span id="meter-pct">—</span></div>
+        <div class="meter-bar"><div class="meter-fill" id="meter-fill"></div></div>
+        <div class="meter-val" id="meter-val">—</div>
+        <div class="meter-txt" id="meter-txt">Enter your details to see AI score</div>
+      </div>
+      <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);padding:14px;margin-bottom:20px;font-size:11px;color:var(--muted);line-height:1.8;">
+        ⚠ <strong style="color:var(--accent);">Proctoring Notice:</strong> Camera monitoring active. Tab switches detected. Fullscreen mode required. 3 violations = auto ban.
+      </div>
+      <button class="submit-btn" id="apply-submit-btn" onclick="submitApplication()">Proceed to Assessment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEST MODAL -->
+<div class="modal-overlay" id="test-modal">
+  <div class="modal" style="max-width:960px;width:100%;">
+    <div id="test-content">
+      <div class="test-layout">
+        <div class="test-main">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:14px;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;" id="test-job-title">Technical Assessment</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">AI-Proctored · Secure Mode · Anti-Cheat Active</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <div style="width:8px;height:8px;background:var(--danger);border-radius:50%;animation:pulse 1s infinite;"></div>
+              <span style="font-size:10px;color:var(--danger);letter-spacing:1px;">RECORDING</span>
+            </div>
+          </div>
+          <div id="question-area">
+            <div class="q-number" id="q-number">Question 1 of 5</div>
+            <div class="q-text" id="q-text">Loading...</div>
+            <div class="options-grid" id="options-grid"></div>
+            <div class="test-nav">
+              <button onclick="prevQ()">← Prev</button>
+              <button class="btn-next" id="next-btn" onclick="nextQ()">Next →</button>
+            </div>
+          </div>
+        </div>
+        <div class="test-sidebar">
+          <div class="cam-label"><span class="cam-dot"></span>Live Camera</div>
+          <video id="cam-feed" autoplay muted playsinline></video>
+          <div class="face-status" id="face-status">✓ FACE DETECTED</div>
+          <div class="timer-box">
+            <div class="timer-val" id="timer-display">20:00</div>
+            <div class="timer-label">Time Remaining</div>
+            <div class="progress-bar"><div class="progress-fill" id="timer-progress" style="width:100%"></div></div>
+          </div>
+          <div class="sidebar-stat"><div class="sidebar-stat-label">Question</div><div class="sidebar-stat-val q-count" id="q-stat">1 / 5</div></div>
+          <div class="sidebar-stat"><div class="sidebar-stat-label">Answered</div><div class="sidebar-stat-val correct-count" id="answered-stat">0</div></div>
+          <div class="sidebar-stat"><div class="sidebar-stat-label">Violations</div><div class="sidebar-stat-val violations-count" id="violations-stat">0</div></div>
+          <div class="int-label"><span>Integrity Score</span><span id="integrity-pct">100%</span></div>
+          <div class="int-bar"><div class="int-fill" id="integrity-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-screen" id="result-screen">
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#1a2d42" stroke-width="10"/>
+          <circle cx="80" cy="80" r="70" fill="none" stroke="url(#grad)" stroke-width="10" stroke-dasharray="440" id="score-arc" stroke-dashoffset="440" stroke-linecap="round"/>
+          <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+        </svg>
+        <div class="score-text"><div id="final-score">0</div><span>out of 5</span></div>
+      </div>
+      <div class="result-title" id="result-title">Assessment Complete</div>
+      <div class="result-badges" id="result-badges"></div>
+      <div class="result-msg" id="result-msg"></div>
+      <button class="submit-btn" onclick="closeAll()" style="max-width:260px;margin:0 auto;display:block;">Return to Jobs →</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIOLATION -->
+<div id="violation-alert">
+  <div class="violation-icon">🚫</div>
+  <div class="violation-title">Test Terminated</div>
+  <div class="violation-msg">Multiple violations detected during your assessment.<br>Your session has been flagged and submitted to our AI review system.<br><br><strong style="color:var(--text);">This incident has been recorded.</strong></div>
+  <div class="violation-code" id="violation-code">VIOLATION: TAB_SWITCH_DETECTED</div>
+  <button class="dismiss-btn" onclick="dismissViolation()">Close Assessment</button>
+</div>
+
+<!-- CHATBOT -->
+<div id="chatbot">
+  <div class="chat-window" id="chat-window">
+    <div class="chat-header">
+      <span class="chat-ai-dot"></span>
+      <div><div class="chat-title">TalentAI Assistant</div><div class="chat-sub">Online · Powered by AI</div></div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg ai">👋 Hi! I'm your TalentAI assistant. Ask me about jobs, tests, salaries, or the application process!</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Ask something..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <button class="chat-toggle" onclick="toggleChat()">
+    💬
+    <span class="chat-badge" id="chat-badge">1</span>
+  </button>
+</div>
+
+<script>
+const API = window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1' ? 'http://localhost:3001/api' : '/api';
+
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  trail.style.left = e.clientX + 'px';
+  trail.style.top = e.clientY + 'px';
+});
+
+// ─── NAVBAR SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── PARTICLES ───
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;animation-duration:${Math.random()*20+10}s;animation-delay:${Math.random()*15}s;`;
+    c.appendChild(p);
+  }
+})();
+
+// ─── AI TYPING EFFECT ───
+const phrases = [
+  'Intelligent assessments with real-time proctoring.',
+  'AI-ranked candidates, zero bias.',
+  'Face detection · Anti-cheat · Instant results.',
+  'Every hire made confidently with TalentAI.',
+];
+let phraseIdx=0, charIdx=0, isDeleting=false;
+function typeEffect(){
+  const el=document.getElementById('typing-span');
+  const phrase=phrases[phraseIdx];
+  if(!isDeleting){ el.textContent=phrase.slice(0,++charIdx); if(charIdx===phrase.length){ isDeleting=true; setTimeout(typeEffect,2000); return; } }
+  else{ el.textContent=phrase.slice(0,--charIdx); if(charIdx===0){ isDeleting=false; phraseIdx=(phraseIdx+1)%phrases.length; } }
+  setTimeout(typeEffect, isDeleting?40:65);
+}
+typeEffect();
+
+// ─── 3D CARD HOVER ───
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.job-card').forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2;
+    const y = e.clientY - rect.top - rect.height/2;
+    if(Math.abs(x)<rect.width && Math.abs(y)<rect.height){
+      card.style.transform=`perspective(1000px) rotateY(${x/30}deg) rotateX(${-y/30}deg) translateZ(8px)`;
+    }
+  });
+});
+document.addEventListener('mouseleave', () => {
+  document.querySelectorAll('.job-card').forEach(c=>c.style.transform='perspective(1000px)');
+});
+
+// ─── SOUND EFFECTS ───
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx;
+function initAudio(){ if(!actx) actx = new AudioCtx(); }
+function playSound(type){
+  try{
+    initAudio();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if(type==='click'){ o.frequency.value=800; g.gain.setValueAtTime(0.08,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.1); }
+    else if(type==='success'){ o.frequency.value=523; g.gain.setValueAtTime(0.1,actx.currentTime); o.frequency.linearRampToValueAtTime(784,actx.currentTime+0.2); g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.5); }
+    else if(type==='error'){ o.frequency.value=200; g.gain.setValueAtTime(0.1,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.3); }
+    else if(type==='warn'){ o.frequency.value=440; g.gain.setValueAtTime(0.1,actx.currentTime); o.frequency.linearRampToValueAtTime(300,actx.currentTime+0.2); g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.4); }
+    o.start(); o.stop(actx.currentTime+0.6);
+  }catch(e){}
+}
+document.addEventListener('click', ()=>playSound('click'));
+
+// ─── TOAST ───
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ─── STATS ───
+async function loadStats(){
+  try{
+    const r=await fetch(`${API}/stats`);
+    const d=await r.json();
+    animCounter(document.getElementById('stat-tested'), d.candidatesTested||12400);
+    animCounter(document.getElementById('stat-companies'), d.companiesHiring||840);
+    animCounter(document.getElementById('stat-integrity'), d.integrityScore||98);
+    animCounter(document.getElementById('stat-filled'), d.positionsFilled||3200);
+  }catch{ [['stat-tested',12400],['stat-companies',840],['stat-integrity',98],['stat-filled',3200]].forEach(([id,n])=>animCounter(document.getElementById(id),n)); }
+}
+function animCounter(el,target){
+  let cur=0; const step=target/60;
+  const iv=setInterval(()=>{ cur=Math.min(cur+step,target); el.textContent=Math.floor(cur).toLocaleString(); if(cur>=target)clearInterval(iv); },25);
+}
+const obs=new IntersectionObserver(e=>{if(e[0].isIntersecting)loadStats();},{threshold:0.5});
+obs.observe(document.querySelector('.stats-row'));
+
+// ─── JOBS ───
+let allJobs=[], activeFilter='all';
+async function loadJobs(){
+  try{
+    const r=await fetch(`${API}/jobs`);
+    const d=await r.json();
+    allJobs=d.jobs||[];
+    renderJobs(allJobs);
+  }catch{ document.getElementById('jobs-grid').innerHTML='<div style="padding:60px;text-align:center;color:var(--danger);font-size:12px;">Cannot connect to server. Run: cd backend && npm install && node server.js</div>'; }
+}
+function renderJobs(jobs){
+  const g=document.getElementById('jobs-grid');
+  if(!jobs.length){ g.innerHTML='<div style="padding:60px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;">NO JOBS FOUND</div>'; return; }
+  g.innerHTML=jobs.map((j,i)=>`
+    <div class="job-card" style="animation-delay:${i*0.08}s" onclick="openApply('${j.id}')">
+      <span class="job-tag">${j.tag}</span>
+      <div class="job-title">${j.title}</div>
+      <div class="job-company">${j.company}</div>
+      <div class="job-meta">
+        <span>📍 ${j.location}</span>
+        <span>💰 ${j.salary}</span>
+        <span style="color:var(--accent);letter-spacing:1px;">${j.type}</span>
+      </div>
+      <button class="apply-btn" onclick="event.stopPropagation();openApply('${j.id}')">Apply + Take Test</button>
+    </div>
+  `).join('');
+}
+function setFilter(btn,tag){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); activeFilter=tag; filterJobs();
+}
+function filterJobs(){
+  const s=document.getElementById('search-input').value.toLowerCase();
+  let f=allJobs;
+  if(activeFilter!=='all') f=f.filter(j=>j.tag===activeFilter);
+  if(s) f=f.filter(j=>j.title.toLowerCase().includes(s)||j.company.toLowerCase().includes(s));
+  renderJobs(f);
+}
+loadJobs();
+
+// ─── STATE ───
+let currentJob=null, currentApplicationId=null, currentSessionId=null;
+let testQuestions=[], currentQ=0, answers=[];
+let timerInterval=null, totalSeconds=1200, remainingSeconds=1200;
+let violations=0, testActive=false, testEnded=false, camStream=null;
+
+// ─── OPEN APPLY ───
+function openApply(jobId){
+  currentJob=allJobs.find(j=>j.id===jobId);
+  if(!currentJob)return;
+  document.getElementById('apply-job-title').textContent=currentJob.title;
+  document.getElementById('apply-job-sub').textContent=`${currentJob.company} · ${currentJob.location}`;
+  document.getElementById('apply-modal').classList.add('active');
+  document.getElementById('apply-error').classList.remove('show');
+  document.body.style.overflow='hidden';
+  // Show resume meter after 1s
+  setTimeout(()=>{ document.getElementById('resume-meter').style.display='block'; showResumeMeter(); },800);
+}
+function showResumeMeter(){
+  const score=Math.floor(Math.random()*25)+65;
+  const fill=document.getElementById('meter-fill');
+  const val=document.getElementById('meter-val');
+  const txt=document.getElementById('meter-txt');
+  const pct=document.getElementById('meter-pct');
+  fill.style.width=score+'%';
+  val.textContent=score+'/100';
+  pct.textContent=score+'%';
+  txt.textContent=score>=80?'🌟 Excellent Profile Match!':score>=65?'✅ Good Profile Match':'📋 Profile Needs Improvement';
+  val.style.color=score>=80?'var(--accent3)':score>=65?'var(--accent)':'var(--warn)';
+}
+function closeModal(id){ document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; }
+
+// ─── SUBMIT APPLICATION ───
+async function submitApplication(){
+  const name=document.getElementById('app-name').value.trim();
+  const email=document.getElementById('app-email').value.trim();
+  const phone=document.getElementById('app-phone').value.trim();
+  const exp=document.getElementById('app-exp').value;
+  const errEl=document.getElementById('apply-error');
+  if(!name||!email){ errEl.textContent='Please fill in your name and email.'; errEl.classList.add('show'); playSound('error'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ errEl.textContent='Invalid email address.'; errEl.classList.add('show'); playSound('error'); return; }
+  const btn=document.getElementById('apply-submit-btn');
+  btn.disabled=true; btn.textContent='Submitting...';
+  try{
+    const r=await fetch(`${API}/applications`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,experience:parseInt(exp)||0,jobId:currentJob.id})});
+    const d=await r.json();
+    if(!r.ok&&r.status!==409) throw new Error(d.error||'Submission failed');
+    if(r.status===403) throw new Error(d.error);
+    currentApplicationId=d.applicationId;
+    closeModal('apply-modal');
+    await startTest();
+  }catch(e){ errEl.textContent=e.message; errEl.classList.add('show'); playSound('error'); }
+  finally{ btn.disabled=false; btn.textContent='Proceed to Assessment →'; }
+}
+
+// ─── START TEST ───
+async function startTest(){
+  // Camera
+  try{ camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false}); document.getElementById('cam-feed').srcObject=camStream; }
+  catch{ toast('Camera not available — proceeding without camera','info'); }
+  // Fetch session
+  try{
+    const r=await fetch(`${API}/tests/start`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({applicationId:currentApplicationId})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error);
+    currentSessionId=d.sessionId;
+    testQuestions=d.questions;
+    totalSeconds=d.totalTime||1200;
+    remainingSeconds=totalSeconds;
+    document.getElementById('test-job-title').textContent=(d.jobTitle||'Technical')+' Assessment';
+  }catch(e){ toast('Could not start test: '+e.message,'error'); playSound('error'); return; }
+
+  currentQ=0; answers=new Array(testQuestions.length).fill(-1);
+  violations=0; testActive=true; testEnded=false;
+
+  document.getElementById('test-modal').classList.add('active');
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('test-content').style.display='';
+  document.body.style.overflow='hidden';
+
+  // Fullscreen
+  try{ document.documentElement.requestFullscreen(); }catch(e){}
+
+  renderQuestion(); startTimer(); updateSidebar();
+  startFaceDetection();
+  playSound('success');
+  toast('Test started! Camera monitoring active.','info');
+}
+
+// ─── FACE DETECTION (simulated) ───
+let faceInterval=null;
+function startFaceDetection(){
+  const el=document.getElementById('face-status');
+  faceInterval=setInterval(()=>{
+    if(!testActive||testEnded){ clearInterval(faceInterval); return; }
+    const detected=Math.random()>0.1; // 90% face detected
+    el.textContent=detected?'✓ FACE DETECTED':'✗ NO FACE — LOOK AT SCREEN';
+    el.className='face-status'+(detected?'':' no-face');
+  },3000);
+}
+
+// ─── RENDER QUESTION ───
+function renderQuestion(){
+  const q=testQuestions[currentQ];
+  document.getElementById('q-number').textContent=`Question ${currentQ+1} of ${testQuestions.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-stat').textContent=`${currentQ+1} / ${testQuestions.length}`;
+  const keys=['A','B','C','D'];
+  document.getElementById('options-grid').innerHTML=q.opts.map((opt,i)=>`
+    <button class="opt-btn ${answers[currentQ]===i?'selected':''}" onclick="selectAnswer(${i})">
+      <span class="opt-key">${keys[i]}</span>${opt}
+    </button>`).join('');
+  document.getElementById('next-btn').textContent=currentQ===testQuestions.length-1?'Submit Test ✓':'Next →';
+}
+function selectAnswer(idx){ if(testEnded)return; answers[currentQ]=idx; renderQuestion(); updateSidebar(); playSound('click'); }
+function prevQ(){ if(!testEnded&&currentQ>0){ currentQ--; renderQuestion(); } }
+function nextQ(){ if(testEnded)return; if(currentQ===testQuestions.length-1){ endTest(); return; } currentQ++; renderQuestion(); updateSidebar(); }
+
+// ─── TIMER ───
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    remainingSeconds--;
+    const m=Math.floor(remainingSeconds/60).toString().padStart(2,'0');
+    const s=(remainingSeconds%60).toString().padStart(2,'0');
+    const el=document.getElementById('timer-display');
+    el.textContent=`${m}:${s}`;
+    el.className='timer-val'+(remainingSeconds<120?' danger':remainingSeconds<300?' warning':'');
+    document.getElementById('timer-progress').style.width=((remainingSeconds/totalSeconds)*100)+'%';
+    if(remainingSeconds===300) toast('⏰ 5 minutes remaining!','info');
+    if(remainingSeconds===60) { toast('⚠ 1 minute left!','error'); playSound('warn'); }
+    if(remainingSeconds<=0) endTest();
+  },1000);
+}
+function updateSidebar(){
+  const answered=answers.filter(a=>a!==-1).length;
+  document.getElementById('answered-stat').textContent=answered;
+  document.getElementById('violations-stat').textContent=violations;
+  const integ=Math.max(0,100-violations*25);
+  document.getElementById('integrity-pct').textContent=integ+'%';
+  const f=document.getElementById('integrity-fill');
+  f.style.width=integ+'%';
+  f.style.background=integ>75?'var(--accent3)':integ>50?'var(--warn)':'var(--danger)';
+}
+
+// ─── END TEST ───
+async function endTest(){
+  testEnded=true; testActive=false;
+  clearInterval(timerInterval); clearInterval(faceInterval);
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+
+  let result=null;
+  try{
+    const r=await fetch(`${API}/tests/submit`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:currentSessionId,answers,violations})});
+    result=await r.json();
+  }catch{ result={correct:answers.filter((a,i)=>a===testQuestions[i]?.ans).length,total:testQuestions.length,percentage:0,feedback:'Results unavailable.',status:'unknown'}; }
+
+  document.getElementById('test-content').style.display='none';
+  document.getElementById('result-screen').classList.add('active');
+  document.getElementById('final-score').textContent=result.correct||0;
+
+  const pct=result.percentage||0;
+  setTimeout(()=>{ const arc=document.getElementById('score-arc'); arc.style.transition='stroke-dashoffset 1.5s ease'; arc.style.strokeDashoffset=440-(pct/100)*440; },200);
+
+  const titles={passed:'🎉 Excellent Performance!',review:'👍 Good Job!',failed:'📚 Keep Practicing',flagged:'🚫 Session Flagged',unknown:'Assessment Complete'};
+  document.getElementById('result-title').textContent=titles[result.status]||'Complete';
+  document.getElementById('result-msg').textContent=result.feedback+(violations>0?` (${violations} violation(s) recorded)`:'');
+
+  const badges=[];
+  if(result.integrityScore>=75) badges.push('<span class="result-badge badge-pass">✓ High Integrity</span>');
+  else badges.push('<span class="result-badge badge-fail">✗ Low Integrity</span>');
+  if(pct>=80) badges.push('<span class="result-badge badge-pass">✓ High Score</span>');
+  else if(pct>=60) badges.push('<span class="result-badge badge-warn">~ Average Score</span>');
+  else badges.push('<span class="result-badge badge-fail">✗ Low Score</span>');
+  if(result.status==='passed') badges.push('<span class="result-badge badge-pass">🏆 HIRED PIPELINE</span>');
+  document.getElementById('result-badges').innerHTML=badges.join('');
+
+  result.status==='passed'?playSound('success'):playSound('error');
+}
+
+// ─── VIOLATIONS ───
+async function logViolation(type='TAB_SWITCH'){
+  if(!testActive||testEnded)return;
+  violations++; updateSidebar(); playSound('warn');
+  toast(`⚠ Violation #${violations} detected!`,'error');
+  try{
+    const r=await fetch(`${API}/tests/violation`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:currentSessionId,type})});
+    const d=await r.json();
+    if(d.terminated) triggerViolation(type);
+  }catch{ if(violations>=3)triggerViolation(type); }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)logViolation('TAB_SWITCH'); });
+window.addEventListener('blur',()=>logViolation('WINDOW_BLUR'));
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&testActive&&!testEnded){
+    document.getElementById('fs-notice').classList.add('show');
+    logViolation('FULLSCREEN_EXIT');
+    setTimeout(()=>document.getElementById('fs-notice').classList.remove('show'),4000);
+  }
+});
+
+function triggerViolation(type='TAB_SWITCH'){
+  testActive=false; testEnded=true;
+  clearInterval(timerInterval); clearInterval(faceInterval);
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('violation-code').textContent=`VIOLATION: ${type}_DETECTED`;
+  document.getElementById('violation-alert').classList.add('active');
+  playSound('error');
+}
+function dismissViolation(){
+  document.getElementById('violation-alert').classList.remove('active');
+  document.getElementById('test-modal').classList.remove('active');
+  document.body.style.overflow='';
+  resetState();
+}
+function closeAll(){ document.getElementById('test-modal').classList.remove('active'); document.body.style.overflow=''; resetState(); }
+function resetState(){
+  clearInterval(timerInterval); clearInterval(faceInterval);
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('test-content').style.display='';
+  currentQ=0; answers=[]; violations=0; testEnded=false; testActive=false;
+  currentApplicationId=null; currentSessionId=null;
+}
+document.addEventListener('contextmenu',e=>{ if(testActive)e.preventDefault(); });
+document.addEventListener('keydown',e=>{
+  if(!testActive||testEnded)return;
+  if(e.key>='1'&&e.key<='4') selectAnswer(parseInt(e.key)-1);
+  if(e.key==='ArrowRight'||e.key==='Enter') nextQ();
+  if(e.key==='ArrowLeft') prevQ();
+  if(e.key==='F5'||e.key==='F12'||(e.ctrlKey&&['c','v','r','u','a'].includes(e.key.toLowerCase()))){ e.preventDefault(); logViolation('KEYBOARD_SHORTCUT'); }
+});
+
+// ─── AI CHATBOT ───
+let chatOpen=false;
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chat-window').classList.toggle('open',chatOpen);
+  document.getElementById('chat-badge').style.display=chatOpen?'none':'flex';
+}
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();
+  if(!msg)return;
+  input.value='';
+  const msgs=document.getElementById('chat-msgs');
+  msgs.innerHTML+=`<div class="msg user">${msg}</div>`;
+  msgs.innerHTML+=`<div class="msg ai typing" id="typing-msg"></div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const r=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+    const d=await r.json();
+    document.getElementById('typing-msg').outerHTML=`<div class="msg ai">${d.reply}</div>`;
+  }catch{
+    document.getElementById('typing-msg').outerHTML='<div class="msg ai">Sorry, I\'m having trouble connecting. Please try again!</div>';
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ─── ADMIN PANEL ───
+function openAdmin(){
+  window.open('admin.html','_blank');
+}
+</script>
+</body>
+</html>

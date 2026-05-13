@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentAI Admin — Control Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020408;--surface:#070d14;--panel:#0b1520;--border:#1a2d42;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--text:#e2eaf4;--muted:#4a6b8a;--danger:#ef4444;--warn:#f59e0b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+/* LOGIN SCREEN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.login-box{background:var(--panel);border:1px solid var(--border);padding:48px;width:380px;animation:fadeIn 0.5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.login-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;text-align:center;margin-bottom:8px;}
+.login-logo span{color:var(--accent);}
+.login-sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:36px;}
+.lform-group{margin-bottom:16px;}
+.lform-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.lform-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px 16px;font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color 0.3s;}
+.lform-input:focus{border-color:var(--accent);}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:14px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:opacity 0.3s;}
+.login-btn:hover{opacity:0.85;}
+.login-error{color:var(--danger);font-size:12px;text-align:center;margin-top:12px;display:none;}
+.login-error.show{display:block;}
+/* ADMIN LAYOUT */
+#admin-app{display:none;height:100vh;overflow:hidden;}
+#admin-app.show{display:flex;}
+/* SIDEBAR */
+.admin-sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10;}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);}
+.sidebar-logo-text{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+.sidebar-logo-text span{color:var(--accent);}
+.sidebar-logo-sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.sidebar-admin{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.admin-avatar{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000;font-family:'Syne',sans-serif;flex-shrink:0;}
+.admin-name{font-size:12px;font-weight:600;}
+.admin-role{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.nav-items{flex:1;padding:16px 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;transition:all 0.2s;font-size:12px;letter-spacing:0.5px;color:var(--muted);border-left:2px solid transparent;}
+.nav-item:hover{background:rgba(0,212,255,0.04);color:var(--text);border-left-color:rgba(0,212,255,0.3);}
+.nav-item.active{background:rgba(0,212,255,0.08);color:var(--accent);border-left-color:var(--accent);}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
+.logout-btn{width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;text-transform:uppercase;}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+/* MAIN CONTENT */
+.admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;}
+.admin-topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);flex-shrink:0;}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+.page-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:0.5px;}
+.topbar-right{display:flex;gap:12px;align-items:center;}
+.refresh-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;text-transform:uppercase;}
+.refresh-btn:hover{border-color:var(--accent);color:var(--accent);}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--danger);letter-spacing:1px;}
+.live-dot{width:6px;height:6px;background:var(--danger);border-radius:50%;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.admin-content{flex:1;overflow-y:auto;padding:24px 28px;}
+.admin-content::-webkit-scrollbar{width:4px;}
+.admin-content::-webkit-scrollbar-thumb{background:var(--border);}
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+/* STAT CARDS */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);padding:20px 24px;position:relative;overflow:hidden;transition:border-color 0.3s;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.stat-card.blue::before{background:var(--accent);}
+.stat-card.purple::before{background:var(--accent2);}
+.stat-card.green::before{background:var(--accent3);}
+.stat-card.red::before{background:var(--danger);}
+.stat-card.yellow::before{background:var(--warn);}
+.stat-card:hover{border-color:rgba(0,212,255,0.3);}
+.sc-icon{font-size:28px;margin-bottom:12px;opacity:0.8;}
+.sc-value{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent);margin-bottom:4px;}
+.sc-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+/* TABLES */
+.table-wrap{background:var(--panel);border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.table-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.table-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.tbl-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;text-transform:uppercase;}
+.tbl-btn:hover{border-color:var(--accent);color:var(--accent);}
+.tbl-btn.danger:hover{border-color:var(--danger);color:var(--danger);}
+.tbl-btn.success{background:rgba(16,185,129,0.1);border-color:var(--accent3);color:var(--accent3);}
+.tbl-search{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;font-family:'DM Mono',monospace;font-size:11px;outline:none;transition:border-color 0.3s;min-width:180px;}
+.tbl-search:focus{border-color:var(--accent);}
+.tbl-search::placeholder{color:var(--muted);}
+table{width:100%;border-collapse:collapse;}
+th{padding:10px 16px;text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface);}
+td{padding:12px 16px;font-size:12px;border-bottom:1px solid rgba(26,45,66,0.5);vertical-align:middle;}
+tr:hover td{background:rgba(0,212,255,0.02);}
+tr:last-child td{border-bottom:none;}
+.status-badge{padding:3px 10px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid;display:inline-block;}
+.st-applied{border-color:var(--accent);color:var(--accent);}
+.st-passed{border-color:var(--accent3);color:var(--accent3);}
+.st-review{border-color:var(--warn);color:var(--warn);}
+.st-failed{border-color:var(--muted);color:var(--muted);}
+.st-flagged{border-color:var(--danger);color:var(--danger);}
+.st-banned{border-color:var(--danger);background:rgba(239,68,68,0.15);color:var(--danger);}
+.action-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.act-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:4px 10px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;white-space:nowrap;}
+.act-btn:hover{border-color:var(--accent);color:var(--accent);}
+.act-btn.ban:hover{border-color:var(--danger);color:var(--danger);}
+.act-btn.del:hover{border-color:var(--danger);color:var(--danger);}
+.ai-rank{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent);}
+.ai-rank.top{color:var(--accent3);}
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-box{background:var(--panel);border:1px solid var(--border);padding:20px;}
+.chart-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;}
+.bar{width:100%;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:0;transition:height 1s ease;min-height:4px;}
+.bar-label{font-size:8px;color:var(--muted);letter-spacing:0.5px;writing-mode:horizontal-tb;margin-top:2px;}
+/* PIPELINE */
+.pipeline{display:flex;gap:0;margin-bottom:24px;}
+.pipe-stage{flex:1;background:var(--panel);border:1px solid var(--border);padding:16px;text-align:center;position:relative;}
+.pipe-stage::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:1;font-size:14px;}
+.pipe-stage:last-child::after{display:none;}
+.pipe-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+.pipe-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:12px;}
+.heat-cell{aspect-ratio:1;border-radius:2px;transition:all 0.3s;}
+/* LOGS */
+.log-list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;}
+.log-item{background:var(--surface);border:1px solid var(--border);border-left:2px solid var(--accent);padding:10px 14px;display:flex;gap:12px;align-items:flex-start;}
+.log-time{font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+.log-action{font-size:11px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;flex-shrink:0;}
+.log-details{font-size:11px;color:var(--muted);flex:1;}
+/* ADD JOB FORM */
+.add-form{background:var(--panel);border:1px solid var(--border);padding:24px;margin-bottom:24px;}
+.add-form-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{margin-bottom:0;}
+.form-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 14px;font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color 0.3s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-select{cursor:pointer;}
+.form-select option{background:var(--bg);}
+.form-textarea{resize:vertical;min-height:80px;}
+.full-col{grid-column:1/-1;}
+.form-submit{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:12px 28px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:opacity 0.3s;margin-top:16px;}
+.form-submit:hover{opacity:0.85;}
+/* REVENUE */
+.revenue-chart{display:flex;align-items:flex-end;gap:4px;height:160px;margin-top:12px;}
+.rev-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;}
+.rev-bar{width:100%;background:linear-gradient(180deg,var(--accent3),rgba(16,185,129,0.3));transition:height 1.2s ease;min-height:4px;}
+.rev-label{font-size:7px;color:var(--muted);}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:var(--panel);border:1px solid var(--border);max-width:500px;width:100%;padding:32px;animation:fadeIn 0.3s ease;}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:16px;}
+.modal-actions{display:flex;gap:12px;margin-top:24px;}
+.modal-btn{flex:1;padding:12px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+.modal-btn.confirm{background:var(--danger);border-color:var(--danger);color:#fff;font-family:'Syne',sans-serif;font-weight:700;}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--border);padding:14px 20px;font-size:12px;z-index:9999;animation:fadeIn 0.3s ease;max-width:300px;line-height:1.6;}
+.toast.success{border-color:var(--accent3);color:var(--accent3);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.info{border-color:var(--accent);color:var(--accent);}
+.empty-state{padding:40px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;}
+@media(max-width:768px){.admin-sidebar{display:none;}.charts-row{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}.pipeline{flex-wrap:wrap;}.pipe-stage::after{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Talent<span>AI</span></div>
+    <div class="login-sub">Admin Control Panel</div>
+    <div class="lform-group">
+      <label class="lform-label">Username</label>
+      <input class="lform-input" id="login-user" type="text" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="lform-group">
+      <label class="lform-label">Password</label>
+      <input class="lform-input" id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Login to Dashboard →</button>
+    <div class="login-error" id="login-error">Invalid credentials</div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app">
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">Talent<span>AI</span></div>
+      <div class="sidebar-logo-sub">Admin Control Panel</div>
+    </div>
+    <div class="sidebar-admin">
+      <div class="admin-avatar" id="admin-avatar">A</div>
+      <div><div class="admin-name" id="admin-name">Admin</div><div class="admin-role" id="admin-role">Superadmin</div></div>
+    </div>
+    <div class="nav-items">
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('applications')"><span class="nav-icon">👥</span>Candidates<span class="nav-badge" id="apps-badge">0</span></div>
+      <div class="nav-item" onclick="showPage('jobs')"><span class="nav-icon">💼</span>Manage Jobs</div>
+      <div class="nav-item" onclick="showPage('analytics')"><span class="nav-icon">📈</span>Analytics</div>
+      <div class="nav-item" onclick="showPage('pipeline')"><span class="nav-icon">🔄</span>Hiring Pipeline</div>
+      <div class="nav-item" onclick="showPage('revenue')"><span class="nav-icon">💰</span>Revenue</div>
+      <div class="nav-item" onclick="showPage('logs')"><span class="nav-icon">📋</span>Activity Logs</div>
+      <div class="nav-item" onclick="window.open('index.html','_blank')"><span class="nav-icon">🌐</span>View Site</div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-sub" id="page-sub">Overview of TalentAI platform</div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        <button class="refresh-btn" onclick="refreshAll()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="admin-content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stat-cards" id="stat-cards">
+          <div class="stat-card blue"><div class="sc-icon">👥</div><div class="sc-value" id="sc-total">—</div><div class="sc-label">Total Applications</div></div>
+          <div class="stat-card green"><div class="sc-icon">✅</div><div class="sc-value" id="sc-passed">—</div><div class="sc-label">Passed</div></div>
+          <div class="stat-card red"><div class="sc-icon">🚫</div><div class="sc-value" id="sc-flagged">—</div><div class="sc-label">Flagged</div></div>
+          <div class="stat-card purple"><div class="sc-icon">💼</div><div class="sc-value" id="sc-jobs">—</div><div class="sc-label">Active Jobs</div></div>
+          <div class="stat-card yellow"><div class="sc-icon">🤖</div><div class="sc-value" id="sc-avg">—</div><div class="sc-label">Avg AI Score</div></div>
+          <div class="stat-card red"><div class="sc-icon">🔒</div><div class="sc-value" id="sc-banned">—</div><div class="sc-label">Banned</div></div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-box">
+            <div class="chart-title">Applications by Category</div>
+            <div class="bar-chart" id="tag-chart"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Candidate Heatmap (by Hour)</div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Most active application times</div>
+            <div class="heatmap" id="heatmap"></div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:8px;"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">Recent Applications</div></div>
+          <table><thead><tr><th>Rank</th><th>Name</th><th>Job</th><th>Score</th><th>Status</th><th>Applied</th></tr></thead>
+          <tbody id="recent-apps-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- CANDIDATES PAGE -->
+      <div class="page" id="page-applications">
+        <div class="table-wrap">
+          <div class="table-header">
+            <div class="table-title">All Candidates</div>
+            <div class="table-actions">
+              <input class="tbl-search" id="cand-search" placeholder="Search name, email..." oninput="loadApplications()">
+              <select class="tbl-search" id="cand-status-filter" onchange="loadApplications()" style="min-width:120px;">
+                <option value="">All Status</option>
+                <option value="applied">Applied</option>
+                <option value="passed">Passed</option>
+                <option value="review">Review</option>
+                <option value="failed">Failed</option>
+                <option value="flagged">Flagged</option>
+                <option value="banned">Banned</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>AI Rank</th><th>Name</th><th>Email</th><th>Job</th><th>Score</th><th>Integrity</th><th>Violations</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="apps-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOBS PAGE -->
+      <div class="page" id="page-jobs">
+        <div class="add-form">
+          <div class="add-form-title">+ Add New Job</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Job Title</label><input class="form-input" id="jf-title" placeholder="Senior Developer"></div>
+            <div class="form-group"><label class="form-label">Company</label><input class="form-input" id="jf-company" placeholder="TechCorp Pakistan"></div>
+            <div class="form-group"><label class="form-label">Category</label>
+              <select class="form-select" id="jf-tag">
+                <option>Engineering</option><option>Data Science</option><option>Design</option>
+                <option>Backend</option><option>DevOps</option><option>Product</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Type</label>
+              <select class="form-select" id="jf-type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="jf-location" placeholder="Lahore · Remote"></div>
+            <div class="form-group"><label class="form-label">Salary</label><input class="form-input" id="jf-salary" placeholder="PKR 3–5L/mo"></div>
+            <div class="form-group full-col"><label class="form-label">Description</label><textarea class="form-textarea" id="jf-desc" placeholder="Job description..."></textarea></div>
+            <div class="form-group full-col"><label class="form-label">Requirements (comma separated)</label><input class="form-input" id="jf-reqs" placeholder="React, TypeScript, Git"></div>
+          </div>
+          <button class="form-submit" onclick="addJob()">+ Post Job</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">Active Jobs</div></div>
+          <table><thead><tr><th>Title</th><th>Company</th><th>Tag</th><th>Type</th><th>Salary</th><th>Posted</th><th>Actions</th></tr></thead>
+          <tbody id="jobs-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="stat-cards">
+          <div class="stat-card blue"><div class="sc-icon">📊</div><div class="sc-value" id="an-tested">—</div><div class="sc-label">Candidates Tested</div></div>
+          <div class="stat-card green"><div class="sc-icon">🎯</div><div class="sc-value" id="an-integrity">—</div><div class="sc-label">% Avg Integrity</div></div>
+          <div class="stat-card purple"><div class="sc-icon">⭐</div><div class="sc-value" id="an-score">—</div><div class="sc-label">Avg Test Score</div></div>
+          <div class="stat-card yellow"><div class="sc-icon">🔥</div><div class="sc-value" id="an-filled">—</div><div class="sc-label">Positions Filled</div></div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-box">
+            <div class="chart-title">Applications by Job Category</div>
+            <div class="bar-chart" id="an-tag-chart"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Candidate Activity Heatmap</div>
+            <div class="heatmap" id="an-heatmap"></div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:8px;"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIPELINE PAGE -->
+      <div class="page" id="page-pipeline">
+        <div class="pipeline" id="pipeline-row"></div>
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">Passed Candidates — Ready to Hire</div></div>
+          <table><thead><tr><th>Rank</th><th>Name</th><th>Email</th><th>Job</th><th>Score</th><th>AI Score</th><th>Actions</th></tr></thead>
+          <tbody id="pipeline-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- REVENUE PAGE -->
+      <div class="page" id="page-revenue">
+        <div class="stat-cards">
+          <div class="stat-card green"><div class="sc-icon">💰</div><div class="sc-value" id="rev-total">—</div><div class="sc-label">Total Revenue</div></div>
+          <div class="stat-card blue"><div class="sc-icon">📅</div><div class="sc-value" id="rev-month">—</div><div class="sc-label">This Month</div></div>
+          <div class="stat-card purple"><div class="sc-icon">👔</div><div class="sc-value" id="rev-hires">—</div><div class="sc-label">Total Hires</div></div>
+          <div class="stat-card yellow"><div class="sc-icon">📊</div><div class="sc-value" id="rev-avg">—</div><div class="sc-label">Avg Revenue/Hire</div></div>
+        </div>
+        <div class="chart-box" style="margin-bottom:24px;">
+          <div class="chart-title">Monthly Revenue (PKR)</div>
+          <div class="revenue-chart" id="rev-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <span id="rev-months" style="display:flex;gap:4px;flex:1;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGS PAGE -->
+      <div class="page" id="page-logs">
+        <div class="table-wrap">
+          <div class="table-header">
+            <div class="table-title">Activity Logs</div>
+            <button class="tbl-btn" onclick="loadLogs()">↻ Refresh</button>
+          </div>
+          <div style="padding:16px;"><div class="log-list" id="log-list"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="confirm-title">Confirm Action</div>
+    <div id="confirm-msg" style="color:var(--muted);font-size:13px;line-height:1.7;"></div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeConfirm()">Cancel</button>
+      <button class="modal-btn confirm" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1' ? 'http://localhost:3001/api' : '/api';
+let token='', adminData={}, currentPage='dashboard', statsData={}, appsData=[], jobsData=[];
+
+// ─── TOAST ───
+function toast(msg,type='info'){ const t=document.createElement('div'); t.className=`toast ${type}`; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+
+// ─── LOGIN ───
+async function doLogin(){
+  const username=document.getElementById('login-user').value.trim();
+  const password=document.getElementById('login-pass').value.trim();
+  const errEl=document.getElementById('login-error');
+  errEl.classList.remove('show');
+  try{
+    const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Login failed');
+    token=d.token; adminData=d;
+    document.getElementById('admin-name').textContent=d.name;
+    document.getElementById('admin-avatar').textContent=d.name[0];
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-app').classList.add('show');
+    await refreshAll();
+  }catch(e){ errEl.textContent=e.message; errEl.classList.add('show'); }
+}
+document.getElementById('login-user').value='admin';
+document.getElementById('login-pass').value='admin123';
+
+function logout(){ token=''; document.getElementById('login-screen').style.display='flex'; document.getElementById('admin-app').classList.remove('show'); }
+
+function headers(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token}; }
+
+// ─── PAGES ───
+const pageMeta={dashboard:{title:'Dashboard',sub:'Platform overview'},applications:{title:'Candidates',sub:'All applicants & test results'},jobs:{title:'Manage Jobs',sub:'Post and manage job listings'},analytics:{title:'Analytics',sub:'AI-powered insights'},pipeline:{title:'Hiring Pipeline',sub:'Candidate progression'},revenue:{title:'Revenue',sub:'Financial analytics'},logs:{title:'Activity Logs',sub:'All system events'}};
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.textContent.toLowerCase().includes(page.split('-')[0])) n.classList.add('active'); });
+  const m=pageMeta[page]||{title:page,sub:''};
+  document.getElementById('page-title').textContent=m.title;
+  document.getElementById('page-sub').textContent=m.sub;
+  currentPage=page;
+  if(page==='applications') loadApplications();
+  else if(page==='jobs') loadAdminJobs();
+  else if(page==='analytics') loadAnalytics();
+  else if(page==='pipeline') loadPipeline();
+  else if(page==='revenue') loadRevenue();
+  else if(page==='logs') loadLogs();
+}
+
+async function refreshAll(){
+  await loadStats();
+  if(currentPage==='applications') await loadApplications();
+  else if(currentPage==='jobs') await loadAdminJobs();
+  else if(currentPage==='analytics') await loadAnalytics();
+  else if(currentPage==='pipeline') await loadPipeline();
+  else if(currentPage==='revenue') await loadRevenue();
+  else if(currentPage==='logs') await loadLogs();
+  toast('Data refreshed','info');
+}
+
+// ─── LOAD STATS ───
+async function loadStats(){
+  try{
+    const r=await fetch(`${API}/admin/stats`,{headers:headers()});
+    const d=await r.json(); statsData=d;
+    document.getElementById('sc-total').textContent=d.totalApplications||0;
+    document.getElementById('sc-passed').textContent=d.passed||0;
+    document.getElementById('sc-flagged').textContent=d.flagged||0;
+    document.getElementById('sc-jobs').textContent=d.totalJobs||0;
+    document.getElementById('sc-avg').textContent=(d.avgScore||0)+'%';
+    document.getElementById('sc-banned').textContent=d.banned||0;
+    document.getElementById('apps-badge').textContent=d.totalApplications||0;
+    renderTagChart(d.tagDist||{}, 'tag-chart');
+    renderHeatmap(d.heatmap||Array(24).fill(0), 'heatmap');
+    loadRecentApps();
+  }catch(e){ console.error(e); }
+}
+
+// ─── RECENT APPS ───
+async function loadRecentApps(){
+  try{
+    const r=await fetch(`${API}/applications`,{headers:headers()});
+    const d=await r.json(); appsData=d.applications||[];
+    const tbody=document.getElementById('recent-apps-table');
+    tbody.innerHTML=appsData.slice(0,8).map(a=>`
+      <tr>
+        <td><span class="ai-rank ${a.aiRank<=3?'top':''}"> #${a.aiRank||'—'}</span></td>
+        <td>${a.name}</td>
+        <td style="color:var(--muted);font-size:11px;">${a.jobTitle}</td>
+        <td style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">${a.testResult?a.testResult.percentage+'%':'—'}</td>
+        <td><span class="status-badge st-${a.status}">${a.status}</span></td>
+        <td style="color:var(--muted);font-size:11px;">${new Date(a.appliedAt).toLocaleDateString()}</td>
+      </tr>`).join('');
+  }catch(e){}
+}
+
+// ─── LOAD APPLICATIONS ───
+async function loadApplications(){
+  const search=document.getElementById('cand-search')?.value||'';
+  const status=document.getElementById('cand-status-filter')?.value||'';
+  let url=`${API}/applications`;
+  const params=[];
+  if(search) params.push('search='+encodeURIComponent(search));
+  if(status) params.push('status='+status);
+  if(params.length) url+='?'+params.join('&');
+  try{
+    const r=await fetch(url,{headers:headers()});
+    const d=await r.json(); appsData=d.applications||[];
+    const tbody=document.getElementById('apps-table');
+    tbody.innerHTML=appsData.length?appsData.map(a=>`
+      <tr>
+        <td><span class="ai-rank ${a.aiRank<=3?'top':''}">#${a.aiRank||'—'}</span></td>
+        <td><div style="font-weight:600;">${a.name}</div><div style="font-size:10px;color:var(--muted);">${a.phone||''}</div></td>
+        <td style="font-size:11px;color:var(--muted);">${a.email}</td>
+        <td style="font-size:11px;">${a.jobTitle}</td>
+        <td style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">${a.testResult?a.testResult.percentage+'%':'Not taken'}</td>
+        <td style="color:${(a.testResult?.integrityScore||100)>=75?'var(--accent3)':'var(--danger)'};">${a.testResult?a.testResult.integrityScore+'%':'—'}</td>
+        <td style="color:${a.violations>0?'var(--danger)':'var(--muted)'};">${a.violations||0}</td>
+        <td><span class="status-badge st-${a.status}">${a.status}</span></td>
+        <td>
+          <div class="action-btns">
+            <select class="act-btn" onchange="updateStatus('${a.id}',this.value)" style="cursor:pointer;">
+              <option value="">Set Status</option>
+              <option value="applied">Applied</option>
+              <option value="review">Review</option>
+              <option value="passed">Passed</option>
+              <option value="failed">Failed</option>
+            </select>
+            <button class="act-btn ban" onclick="confirmBan('${a.id}','${a.name}')">Ban</button>
+            <button class="act-btn del" onclick="confirmDelete('${a.id}','${a.name}')">Delete</button>
+          </div>
+        </td>
+      </tr>`).join(''):'<tr><td colspan="9" class="empty-state">No candidates found</td></tr>';
+  }catch(e){}
+}
+
+// ─── CONFIRM MODAL ───
+let confirmCallback=null;
+function showConfirm(title,msg,cb){ document.getElementById('confirm-title').textContent=title; document.getElementById('confirm-msg').textContent=msg; document.getElementById('confirm-ok').onclick=()=>{ cb(); closeConfirm(); }; document.getElementById('confirm-modal').classList.add('active'); }
+function closeConfirm(){ document.getElementById('confirm-modal').classList.remove('active'); }
+function confirmBan(id,name){ showConfirm('Ban Candidate',`Ban "${name}"? They will be permanently blocked from applying.`,()=>banCandidate(id,name)); }
+function confirmDelete(id,name){ showConfirm('Delete Candidate',`Delete "${name}"? This action cannot be undone.`,()=>deleteCandidate(id,name)); }
+
+async function updateStatus(id,status){
+  if(!status)return;
+  try{
+    const r=await fetch(`${API}/applications/${id}/status`,{method:'PATCH',headers:headers(),body:JSON.stringify({status})});
+    if(r.ok){ toast('Status updated','success'); loadApplications(); }
+    else throw new Error();
+  }catch{ toast('Failed to update','error'); }
+}
+async function banCandidate(id,name){
+  try{
+    const r=await fetch(`${API}/applications/${id}/ban`,{method:'POST',headers:headers()});
+    if(r.ok){ toast(`${name} banned`,'error'); loadApplications(); loadStats(); }
+  }catch{ toast('Failed','error'); }
+}
+async function deleteCandidate(id,name){
+  try{
+    const r=await fetch(`${API}/applications/${id}`,{method:'DELETE',headers:headers()});
+    if(r.ok){ toast(`${name} deleted`,'success'); loadApplications(); loadStats(); }
+  }catch{ toast('Failed','error'); }
+}
+
+// ─── LOAD ADMIN JOBS ───
+async function loadAdminJobs(){
+  try{
+    const r=await fetch(`${API}/jobs`,{headers:headers()});
+    const d=await r.json(); jobsData=d.jobs||[];
+    const tbody=document.getElementById('jobs-table');
+    tbody.innerHTML=jobsData.length?jobsData.map(j=>`
+      <tr>
+        <td><div style="font-weight:600;">${j.title}</div></td>
+        <td style="color:var(--muted);">${j.company}</td>
+        <td><span class="status-badge st-applied">${j.tag}</span></td>
+        <td style="font-size:11px;">${j.type}</td>
+        <td style="color:var(--accent3);">${j.salary}</td>
+        <td style="color:var(--muted);font-size:11px;">${new Date(j.posted).toLocaleDateString()}</td>
+        <td><button class="act-btn del" onclick="confirmDeleteJob('${j.id}','${j.title}')">Delete</button></td>
+      </tr>`).join(''):'<tr><td colspan="7" class="empty-state">No jobs found</td></tr>';
+  }catch(e){}
+}
+function confirmDeleteJob(id,title){ showConfirm('Delete Job',`Delete "${title}"?`,()=>deleteJob(id)); }
+async function deleteJob(id){
+  try{
+    const r=await fetch(`${API}/jobs/${id}`,{method:'DELETE',headers:headers()});
+    if(r.ok){ toast('Job deleted','success'); loadAdminJobs(); loadStats(); }
+  }catch{ toast('Failed','error'); }
+}
+async function addJob(){
+  const body={
+    title:document.getElementById('jf-title').value.trim(),
+    company:document.getElementById('jf-company').value.trim(),
+    tag:document.getElementById('jf-tag').value,
+    type:document.getElementById('jf-type').value,
+    location:document.getElementById('jf-location').value.trim(),
+    salary:document.getElementById('jf-salary').value.trim(),
+    description:document.getElementById('jf-desc').value.trim(),
+    requirements:document.getElementById('jf-reqs').value.split(',').map(s=>s.trim()).filter(Boolean),
+  };
+  if(!body.title||!body.company){ toast('Title and company required','error'); return; }
+  try{
+    const r=await fetch(`${API}/jobs`,{method:'POST',headers:headers(),body:JSON.stringify(body)});
+    if(r.ok){ toast('Job posted!','success'); ['jf-title','jf-company','jf-location','jf-salary','jf-desc','jf-reqs'].forEach(id=>document.getElementById(id).value=''); loadAdminJobs(); loadStats(); }
+    else throw new Error();
+  }catch{ toast('Failed to post job','error'); }
+}
+
+// ─── ANALYTICS ───
+async function loadAnalytics(){
+  try{
+    const r=await fetch(`${API}/admin/stats`,{headers:headers()});
+    const d=await r.json();
+    document.getElementById('an-tested').textContent=d.candidatesTested||0;
+    document.getElementById('an-integrity').textContent=d.integrityScore||0;
+    document.getElementById('an-score').textContent=(d.avgScore||0)+'%';
+    document.getElementById('an-filled').textContent=d.positionsFilled||0;
+    renderTagChart(d.tagDist||{}, 'an-tag-chart');
+    renderHeatmap(d.heatmap||Array(24).fill(0), 'an-heatmap');
+  }catch(e){}
+}
+
+// ─── PIPELINE ───
+async function loadPipeline(){
+  try{
+    const pr=await fetch(`${API}/admin/pipeline`,{headers:headers()});
+    const pd=await pr.json();
+    const stages=[
+      {key:'applied',label:'Applied',color:'var(--accent)'},
+      {key:'review',label:'In Review',color:'var(--warn)'},
+      {key:'passed',label:'Passed',color:'var(--accent3)'},
+      {key:'failed',label:'Failed',color:'var(--muted)'},
+      {key:'flagged',label:'Flagged',color:'var(--danger)'},
+      {key:'banned',label:'Banned',color:'var(--danger)'},
+    ];
+    document.getElementById('pipeline-row').innerHTML=stages.map(s=>`
+      <div class="pipe-stage">
+        <div class="pipe-val" style="color:${s.color};">${pd[s.key]||0}</div>
+        <div class="pipe-label">${s.label}</div>
+      </div>`).join('');
+    const ar=await fetch(`${API}/applications?status=passed`,{headers:headers()});
+    const ad=await ar.json();
+    const tbody=document.getElementById('pipeline-table');
+    const passed=ad.applications||[];
+    tbody.innerHTML=passed.length?passed.map(a=>`
+      <tr>
+        <td><span class="ai-rank ${a.aiRank<=3?'top':''}">#${a.aiRank||'—'}</span></td>
+        <td style="font-weight:600;">${a.name}</td>
+        <td style="color:var(--muted);font-size:11px;">${a.email}</td>
+        <td>${a.jobTitle}</td>
+        <td style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">${a.testResult?.percentage||0}%</td>
+        <td style="color:var(--accent3);">${a.testResult?.aiScore||0}</td>
+        <td><button class="act-btn" onclick="toast('Interview scheduled!','success')">📅 Schedule Interview</button></td>
+      </tr>`).join(''):'<tr><td colspan="7" class="empty-state">No passed candidates yet</td></tr>';
+  }catch(e){}
+}
+
+// ─── REVENUE ───
+async function loadRevenue(){
+  try{
+    const r=await fetch(`${API}/admin/stats`,{headers:headers()});
+    const d=await r.json();
+    const revData=d.revenueData||[];
+    const total=revData.reduce((s,m)=>s+m.revenue,0);
+    const hires=revData.reduce((s,m)=>s+m.hires,0);
+    document.getElementById('rev-total').textContent='₨'+Math.round(total/1000)+'K';
+    document.getElementById('rev-month').textContent='₨'+Math.round((revData[revData.length-1]?.revenue||0)/1000)+'K';
+    document.getElementById('rev-hires').textContent=hires;
+    document.getElementById('rev-avg').textContent='₨'+Math.round(total/hires/1000)+'K';
+    const maxRev=Math.max(...revData.map(m=>m.revenue));
+    document.getElementById('rev-chart').innerHTML=revData.map(m=>`
+      <div class="rev-col" style="height:100%;">
+        <div class="rev-bar" style="height:${Math.round((m.revenue/maxRev)*100)}%;"></div>
+      </div>`).join('');
+    document.getElementById('rev-months').innerHTML=revData.map(m=>`<span class="rev-label" style="flex:1;text-align:center;">${m.month}</span>`).join('');
+  }catch(e){}
+}
+
+// ─── LOGS ───
+async function loadLogs(){
+  try{
+    const r=await fetch(`${API}/admin/logs`,{headers:headers()});
+    const d=await r.json();
+    const list=document.getElementById('log-list');
+    list.innerHTML=(d.logs||[]).map(l=>`
+      <div class="log-item">
+        <span class="log-time">${new Date(l.timestamp).toLocaleString()}</span>
+        <span class="log-action">${l.action}</span>
+        <span class="log-details">${l.details}</span>
+      </div>`).join('')||'<div class="empty-state">No logs yet</div>';
+  }catch(e){}
+}
+
+// ─── CHARTS ───
+function renderTagChart(tagDist, elId){
+  const el=document.getElementById(elId);
+  const entries=Object.entries(tagDist);
+  if(!entries.length){ el.innerHTML='<div style="color:var(--muted);font-size:11px;align-self:center;">No data</div>'; return; }
+  const max=Math.max(...entries.map(e=>e[1]))||1;
+  el.innerHTML=entries.map(([tag,count])=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${Math.round((count/max)*100)}%;"></div>
+      <div class="bar-label">${tag.split(' ')[0]}</div>
+    </div>`).join('');
+}
+function renderHeatmap(heatmap, elId){
+  const el=document.getElementById(elId);
+  const max=Math.max(...heatmap)||1;
+  el.innerHTML=heatmap.map((v,i)=>{
+    const intensity=Math.round((v/max)*100);
+    return `<div class="heat-cell" title="${i}:00 — ${v} apps" style="background:rgba(0,212,255,${intensity/100*0.8+0.05});"></div>`;
+  }).join('');
+}
+
+// ─── AUTO REFRESH ───
+setInterval(()=>{ if(token) loadStats(); }, 30000);
+</script>
+</body>
+</html>
